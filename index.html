@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORB30 Live</title>
+<style>
+:root{--bg:#eef0f7;--card:#fff;--ink:#141a2b;--mut:#6b7389;--line:#e3e6ef;--up:#12a150;--dn:#d63b36;--warn:#c98a00;--acc:#5b3fd8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+a{color:inherit}
+.top{background:#0f1424;color:#cfd5e6;font-size:12px;padding:6px 16px}.top a{text-decoration:none}
+header{background:linear-gradient(120deg,#3b2bb5,#7b3fe4 55%,#1aa39a);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:24px}header .sub{opacity:.9;font-size:13px;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:13px;white-space:nowrap}
+.chip.link{background:#fff;color:#3b2bb5;font-weight:600;text-decoration:none}
+.badge{border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}.b-live{background:#12a150;color:#fff}.b-off{background:#555b6e;color:#fff}.b-warn{background:#f2b636;color:#1b1b1b}
+details{margin-top:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px}details summary{cursor:pointer;font-weight:600}details li{margin:3px 0}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}
+h2{font-size:15px;margin:22px 0 8px;letter-spacing:.2px}h2 .tag{color:var(--mut);font-weight:500;font-size:12px;margin-left:6px}
+.grid{display:grid;gap:10px}.g7{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}.g5{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,26,43,.06)}
+.q .n{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}.q .v{font-size:22px;font-weight:700;margin-top:2px}.q .c{font-size:13px;font-weight:600}.q .k{font-size:11px;color:var(--mut)}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}
+.lv .n{font-size:12px;color:var(--mut);font-weight:600}.lv .v{font-size:22px;font-weight:700}.lv .d{font-size:12px;color:var(--mut)}
+ul.ck{list-style:none;margin:0;padding:0}ul.ck li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}ul.ck li:first-child{border-top:0}
+.ic{flex:0 0 22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}.i1{background:var(--up)}.i0{background:var(--dn)}.in{background:#9aa1b5}
+.ck .l{font-weight:600}.ck .t{color:var(--mut);font-size:13px}
+.charts img{width:100%;border-radius:10px;cursor:zoom-in;display:block;background:#090c14;min-height:120px}
+.charts .cap{font-size:12px;color:var(--mut);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;text-align:left;border-top:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600;font-size:12px;border-top:0}
+.tw{overflow-x:auto}.empty{color:var(--mut);padding:10px 0}
+.err{background:#fff4f3;border:1px solid #f3c4c1;color:#8a1f1a;border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13px}
+#fs{position:fixed;inset:0;background:#000;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}#fs img{max-width:100vw;max-height:100vh}
+footer{color:var(--mut);font-size:12px;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://aps-source.github.io/">&#8592; Main dashboard</a></div>
+<header>
+  <h1 id="proj">ORB30 Range Filter</h1>
+  <div class="sub">NIFTY + SENSEX &middot; 30-min opening range breakout &middot; ATM options &middot; real-money engine</div>
+  <div class="chips">
+    <span class="chip" id="clock">--</span>
+    <span class="badge b-off" id="status">loading</span>
+    <span class="chip" id="upd">updated --</span>
+    <span class="chip">Algo runs 08:59&ndash;15:40 &middot; refresh 1 min</span>
+    <a class="chip link" href="signals.html">Strategy signal history &rarr;</a>
+    <a class="chip link" href="backtest.html">Backtest &rarr;</a>
+  </div>
+  <details><summary>Strategy details</summary><ul>
+    <li><b>Opening range:</b> high/low of 09:15&ndash;09:44 (first two 15-min candles).</li>
+    <li><b>CPR bias:</b> previous full session's close above its CPR = longs only, below = shorts only, inside = no trade.</li>
+    <li><b>SENSEX gap rule (both indices):</b> SENSEX opens more than 200 pts down = no shorts; more than 200 pts up = no longs.</li>
+    <li><b>Entry:</b> first breakout of the range 09:45&ndash;14:29 in the allowed direction; buys 1 lot ATM CE (long) / PE (short), expiry at least 3 days out.</li>
+    <li><b>Stop:</b> opposite range edge, moves once to the range midpoint. <b>Target:</b> 2R. <b>Time exit:</b> 15:15.</li>
+    <li><b>Sync exit:</b> either index hitting target closes the other. <b>Limits:</b> Rs 3,000 daily loss cap, max 2 losses per index, 1 trade per index per day.</li>
+  </ul></details>
+</header>
+<main>
+  <div id="errbox"></div>
+  <h2>Indices &amp; commodities <span class="tag">change vs previous close &middot; MCX nearest futures</span></h2>
+  <div class="grid g7" id="quotes"></div>
+
+  <h2>Market levels &middot; NIFTY option chain <span class="tag" id="lvtag"></span></h2>
+  <div class="grid g5" id="levels"></div>
+
+  <h2>Start-of-day checklist</h2>
+  <div class="card"><ul class="ck" id="sod"></ul></div>
+
+  <h2>Entry conditions</h2>
+  <div class="grid g2"><div class="card"><b>NIFTY</b><ul class="ck" id="en_NIFTY"></ul></div><div class="card"><b>SENSEX</b><ul class="ck" id="en_SENSEX"></ul></div></div>
+
+  <h2>Exit conditions</h2>
+  <div class="grid g2"><div class="card"><b>NIFTY</b><ul class="ck" id="ex_NIFTY"></ul></div><div class="card"><b>SENSEX</b><ul class="ck" id="ex_SENSEX"></ul></div></div>
+
+  <h2>Live charts <span class="tag">4K &middot; click for full screen</span></h2>
+  <div class="grid g2 charts">
+    <div class="card"><img id="ch_nifty" alt="NIFTY 4K chart"><div class="cap">NIFTY &middot; 2 prior sessions + today, daily + weekly CPR, opening range, stop / target</div></div>
+    <div class="card"><img id="ch_sensex" alt="SENSEX 4K chart"><div class="cap">SENSEX &middot; same layout</div></div>
+  </div>
+
+  <h2>Trade log (today) <span class="tag" id="realized"></span></h2>
+  <div class="card tw"><table><thead><tr><th>Date</th><th>Expiry</th><th>Side</th><th>Strike</th><th>Entry time</th><th>Buy px</th><th>Exit time</th><th>Sell px</th><th>Reason</th><th>Diff pts</th><th>Gain/Loss Rs</th></tr></thead><tbody id="trades"></tbody></table></div>
+
+  <h2>Engine events (today) <span class="tag">held / blocked orders, external closes</span></h2>
+  <div class="card tw"><table><thead><tr><th>Time</th><th>Event</th><th>Strategy</th><th>Reason</th></tr></thead><tbody id="events"></tbody></table></div>
+  <footer>Data: Dhan (indices, MCX, option chain) and the ORB30 engine's own state. Option P&amp;L is from real fills. Page reloads data every minute.</footer>
+</main>
+<div id="fs"><img alt=""></div>
+<script>
+const $ = id => document.getElementById(id);
+const f = (v, d = 2) => v == null ? "-" : Number(v).toLocaleString("en-IN", {minimumFractionDigits: d, maximumFractionDigits: d});
+const sgn = (v, d = 2) => v == null ? "-" : (v > 0 ? "+" : "") + f(v, d);
+const cls = v => v == null ? "mut" : v > 0 ? "up" : v < 0 ? "dn" : "mut";
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+function tick() { $("clock").textContent = new Date().toLocaleString("en-IN", {timeZone: "Asia/Kolkata", weekday: "short", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false}) + " IST"; }
+setInterval(tick, 1000); tick();
+function ck(id, items) {
+  $(id).innerHTML = (items || []).map(i => `<li><span class="ic ${i.ok === true ? "i1" : i.ok === false ? "i0" : "in"}">${i.ok === true ? "&#10003;" : i.ok === false ? "&#10007;" : "&middot;"}</span><div><div class="l">${esc(i.label)}</div><div class="t">${esc(i.detail)}</div></div></li>`).join("") || '<li class="empty">-</li>';
+}
+async function load() {
+  let d;
+  try { d = await (await fetch("data.json?t=" + Date.now(), {cache: "no-store"})).json(); } catch (e) { return; }
+  $("upd").textContent = "updated " + d.updated.slice(11);
+  const st = $("status"); st.textContent = d.status;
+  st.className = "badge " + (d.status === "LIVE" ? "b-live" : d.status.startsWith("OFF") ? "b-off" : "b-warn");
+  $("quotes").innerHTML = d.quotes.map(q => `<div class="card q"><div class="n">${esc(q.name)}</div><div class="v">${f(q.ltp, q.name === "INDIA VIX" ? 2 : 2)}</div><div class="c ${cls(q.chg)}">${sgn(q.chg)} (${sgn(q.pct)}%)</div>${q.contract ? `<div class="k">${esc(q.contract)}</div>` : ""}</div>`).join("");
+  const L = d.levels;
+  if (L) {
+    $("lvtag").textContent = "expiry " + L.expiry;
+    $("levels").innerHTML = [
+      ["Spot &middot; ATM", `${f(L.spot)}`, `ATM ${L.atm_strike} &middot; CE ${f(L.atm_ce)} / PE ${f(L.atm_pe)}`],
+      ["Resistance &middot; max Call OI", L.resistance.strike, `${f(L.resistance.pct)}% above spot &middot; ${f(L.resistance.oi / 1e6, 1)}M OI`],
+      ["Support &middot; max Put OI", L.support.strike, `${f(L.support.pct)}% below spot &middot; ${f(L.support.oi / 1e6, 1)}M OI`],
+      ["Max pain", L.max_pain.strike, `${f(Math.abs(L.max_pain.pct))}% ${L.max_pain.pct >= 0 ? "above" : "below"} spot`],
+      ["PCR", f(L.pcr, 3), esc(L.suggestion)]].map(x => `<div class="card lv"><div class="n">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${x[2]}</div></div>`).join("");
+  }
+  ck("sod", d.sod);
+  for (const s of ["NIFTY", "SENSEX"]) { ck("en_" + s, d.entry[s]); ck("ex_" + s, d.exit[s]); }
+  $("ch_nifty").src = "chart_nifty.png?v=" + d.chart_ts; $("ch_sensex").src = "chart_sensex.png?v=" + d.chart_ts;
+  $("realized").textContent = "realized today Rs " + sgn(d.realized, 0) + (d.unrealized ? " · open (running) Rs " + sgn(d.unrealized, 0) : "");
+  $("trades").innerHTML = d.trades.length ? d.trades.map(r => `<tr><td>${r.date}</td><td>${esc(r.expiry)}</td><td>${esc(r.side)}</td><td>${r.strike ?? "-"}</td><td>${r.entry_time ?? "-"}</td><td>${f(r.buy)}</td><td>${r.open ? "<b>running</b>" : (r.exit_time ?? "-")}</td><td>${r.open ? (r.ltp != null ? f(r.ltp) + " <span class=mut>LTP</span>" : "-") : f(r.sell)}</td><td>${esc(r.reason)}</td><td class="${cls(r.pts)}">${sgn(r.pts)}</td><td class="${cls(r.rs)}">${sgn(r.rs, 0)}</td></tr>`).join("")
+    : '<tr><td colspan="11" class="empty">No real trades today.</td></tr>';
+  $("events").innerHTML = d.events.length ? d.events.map(e => `<tr><td>${e.time}</td><td>${esc(e.event)}</td><td>${esc(e.key)}</td><td style="white-space:normal">${esc(e.reason)}</td></tr>`).join("") : '<tr><td colspan="4" class="empty">None.</td></tr>';
+  $("errbox").innerHTML = d.errors && d.errors.length ? `<div class="err">${d.errors.map(esc).join("<br>")}</div>` : "";
+}
+for (const id of ["ch_nifty", "ch_sensex"]) $(id).onclick = e => { const fs = $("fs"); fs.querySelector("img").src = e.target.src; fs.style.display = "flex"; fs.requestFullscreen && fs.requestFullscreen().catch(() => {}); };
+$("fs").onclick = () => { $("fs").style.display = "none"; document.fullscreenElement && document.exitFullscreen(); };
+load(); setInterval(load, 60000);
+</script>
+</body>
+</html>

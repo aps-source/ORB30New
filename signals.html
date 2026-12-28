@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORB30 Signal History</title>
+<style>
+:root{--bg:#eef0f7;--card:#fff;--ink:#141a2b;--mut:#6b7389;--line:#e3e6ef;--up:#12a150;--dn:#d63b36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.top{background:#0f1424;color:#cfd5e6;font-size:12px;padding:6px 16px}.top a{color:inherit;text-decoration:none;margin-right:14px}
+header{background:linear-gradient(120deg,#3b2bb5,#7b3fe4 55%,#1aa39a);color:#fff;padding:16px}header h1{margin:0;font-size:22px}header .sub{opacity:.9;font-size:13px}
+main{max-width:1400px;margin:0 auto;padding:14px 16px 40px}.card{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 2px rgba(20,26,43,.06);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;text-align:left;border-top:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600;font-size:12px;border-top:0;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.empty{color:var(--mut);padding:10px 0}
+</style>
+</head>
+<body>
+<div class="top"><a href="https://aps-source.github.io/">&#8592; Main dashboard</a><a href="index.html">Live dashboard</a><a href="backtest.html">Backtest</a></div>
+<header><h1>ORB30 &middot; Strategy signal history</h1><div class="sub">One row per index per trading day since going live: what the engine signalled and what was really filled.</div></header>
+<main><div class="card"><table>
+<thead><tr><th>Date</th><th>Index</th><th>CPR bias</th><th>SENSEX gap</th><th>Opening range</th><th>Engine signal / result</th><th>Index pts</th><th>Real fill</th><th>Real Rs</th></tr></thead>
+<tbody id="rows"><tr><td colspan="9" class="empty">Loading...</td></tr></tbody></table></div></main>
+<script>
+const f = (v, d = 2) => v == null ? "-" : Number(v).toLocaleString("en-IN", {minimumFractionDigits: d, maximumFractionDigits: d});
+const esc = s => String(s ?? "").replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const cls = v => v == null ? "mut" : v > 0 ? "up" : v < 0 ? "dn" : "mut";
+(async () => {
+  let h = [];
+  try { h = await (await fetch("history.json?t=" + Date.now(), {cache: "no-store"})).json(); } catch (e) {}
+  h.sort((a, b) => (b.date + b.symbol).localeCompare(a.date + a.symbol));
+  document.getElementById("rows").innerHTML = h.length ? h.map(r => {
+    const x = r.real;
+    const fill = x ? `${x.virtual ? '<b>NO FUNDS (not traded)</b><br>' : ''}${esc(x.side)} ${x.strike ?? ""} exp ${esc(x.expiry)}<br>buy ${f(x.buy)} ${esc(x.entry_time)} &rarr; ${x.sell != null ? "sell " + f(x.sell) + " " + esc(x.exit_time) : esc(x.reason)}` : '<span class="mut">no real order</span>';
+    return `<tr><td>${r.date}</td><td>${r.symbol}</td><td>${esc(r.bias)}</td><td>${esc(r.gap)}</td><td>${r.or_low != null ? f(r.or_low, 1) + " - " + f(r.or_high, 1) : "-"}</td>
+      <td style="min-width:260px">${esc(r.status)}</td><td class="${cls(r.pnl_pts)}">${r.pnl_pts != null ? (r.pnl_pts > 0 ? "+" : "") + f(r.pnl_pts, 1) : "-"}</td>
+      <td style="min-width:220px">${fill}</td><td class="${cls(x && x.rs)}">${x && x.rs != null ? (x.rs > 0 ? "+" : "") + f(x.rs, 0) : "-"}</td></tr>`;
+  }).join("") : '<tr><td colspan="9" class="empty">No history yet - the first row is written at the end of the first live day.</td></tr>';
+})();
+</script>
+</body>
+</html>
